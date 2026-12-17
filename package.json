@@ -1,0 +1,13 @@
+{
+  "name": "tecn-strangers",
+  "version": "1.0.0",
+  "description": "TECN Strangers - anonymous random 1:1 text chat, no registration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" },
+  "license": "MIT"
+}

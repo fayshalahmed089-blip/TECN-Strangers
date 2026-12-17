@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TECN Strangers</title>
+<meta name="description" content="Anonymous one-on-one chat with a random stranger. No registration, just conversations.">
+<meta property="og:title" content="TECN Strangers">
+<meta property="og:description" content="No registration, just conversations.">
+<style>
+:root{
+  --bg:#0f1117; --panel:#171a23; --line:#262b39; --text:#eceff6; --muted:#8b93a7;
+  --accent:#ff7a59; --accent2:#ffb36b; --me:#ff7a59; --them:#232838; --danger:#ff5d73;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+
+/* landing */
+#home{align-items:center;justify-content:center;text-align:center;padding:24px;
+  background:radial-gradient(900px 500px at 50% -10%,rgba(255,122,89,.18),transparent 60%),var(--bg)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:28px}
+.dots{display:flex}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--accent)}
+.dots i+i{background:var(--accent2);margin-left:-5px;mix-blend-mode:screen}
+h1{font-size:clamp(40px,9vw,76px);line-height:1;font-weight:800;letter-spacing:-.03em}
+h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{margin-top:18px;font-size:clamp(16px,2.4vw,20px);color:var(--muted);max-width:460px;line-height:1.5}
+.start{margin-top:34px;padding:16px 40px;border-radius:999px;font-weight:700;font-size:18px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));color:#1a0d08;box-shadow:0 10px 40px rgba(255,122,89,.3);transition:transform .15s}
+.start:hover{transform:translateY(-2px)}
+.online{margin-top:22px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.online b{color:var(--text)}
+.pulse{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 8px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+.rules{margin-top:44px;max-width:480px;font-size:13px;line-height:1.7;color:var(--muted)}
+.rules b{color:var(--text)}
+
+/* chat */
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+  border-bottom:1px solid var(--line);background:var(--panel)}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;color:#1a0d08;flex:none}
+.who .t{font-weight:700;font-size:15px}
+.who .s{font-size:12px;color:var(--muted);min-height:16px}
+.hbtns{display:flex;gap:6px}
+.ib{padding:8px 12px;border-radius:10px;font-size:13px;color:var(--muted);border:1px solid var(--line)}
+.ib:hover{color:var(--text);border-color:var(--muted)}
+.ib.danger:hover{color:var(--danger);border-color:var(--danger)}
+#log{flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:6px}
+.sys{align-self:center;font-size:12.5px;color:var(--muted);background:var(--panel);padding:6px 14px;border-radius:999px;margin:8px 0;text-align:center}
+.b{max-width:min(78%,520px);padding:9px 14px;border-radius:18px;line-height:1.45;font-size:15px;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
+.b.me{align-self:flex-end;background:var(--me);color:#1a0d08;border-bottom-right-radius:5px}
+.b.them{align-self:flex-start;background:var(--them);border-bottom-left-radius:5px}
+.typing{align-self:flex-start;display:none;gap:4px;padding:12px 16px;background:var(--them);border-radius:18px}
+.typing.on{display:flex}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:b 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{30%{transform:translateY(-4px);opacity:.5}}
+form{display:flex;gap:8px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+#inp{flex:1;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:12px 18px;font:inherit;font-size:15px;outline:none;min-width:0}
+#inp:focus{border-color:var(--accent)}
+#inp:disabled{opacity:.5}
+.send{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#1a0d08;font-weight:800;font-size:18px;flex:none}
+.send:disabled{opacity:.4;cursor:default}
+.next{padding:0 18px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:14px;flex:none}
+.next:hover{border-color:var(--accent);color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2a3042;padding:10px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen on">
+  <div class="logo"><span class="dots"><i></i><i></i></span> TECN</div>
+  <h1>TECN <span>Strangers</span></h1>
+  <p class="tag">Ekjon ajana manushr sathe kotha bolo.<br>No registration, just conversations.</p>
+  <button class="start" id="startBtn">Start Chatting</button>
+  <div class="online"><span class="pulse"></span><span><b id="onlineHome">–</b> online now</span></div>
+  <p class="rules">
+    <b>Anonymous:</b> tomar naam, number ba kono info save hoy na. Chat server-e store hoy na.<br>
+    <b>Be kind:</b> harassment, hate, spam ba personal info chaowa <b>nishiddho</b>. Kharap lagle <b>Report</b> koro.<br>
+    Start dile tumi <b>18+</b> ebong rules mene nicchho bole dhora hobe.
+  </p>
+</section>
+
+<section id="chat" class="screen">
+  <header>
+    <div class="who">
+      <div class="avatar" id="av">?</div>
+      <div><div class="t" id="title">Stranger</div><div class="s" id="status"></div></div>
+    </div>
+    <div class="hbtns">
+      <button class="ib danger" id="reportBtn" title="Report this stranger">Report</button>
+      <button class="ib" id="exitBtn" title="Leave">Exit</button>
+    </div>
+  </header>
+  <div id="log"></div>
+  <form id="form" autocomplete="off">
+    <button type="button" class="next" id="nextBtn">Next</button>
+    <input id="inp" maxlength="500" placeholder="Type a message…" disabled>
+    <button class="send" id="sendBtn" disabled aria-label="Send">➤</button>
+  </form>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const home = $('home'), chat = $('chat'), log = $('log'), inp = $('inp'), sendBtn = $('sendBtn');
+  let ws, state = 'idle', typingEl, typingTimer, iTyping = false, retry = 0, wantFind = false;
+
+  // anonymous persistent token (only used so bans/reports don't hit a whole campus wifi)
+  let token;
+  try { token = localStorage.getItem('tecn_t'); } catch {}
+  if (!token) {
+    token = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+    try { localStorage.setItem('tecn_t', token); } catch {}
+  }
+
+  function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2200); }
+  function show(el) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('on')); el.classList.add('on'); }
+  function sys(t) { const d = document.createElement('div'); d.className = 'sys'; d.textContent = t; log.appendChild(d); scroll(); }
+  function bubble(t, me) { const d = document.createElement('div'); d.className = 'b ' + (me ? 'me' : 'them'); d.textContent = t; log.insertBefore(d, typingEl); scroll(); }
+  function scroll() { log.scrollTop = log.scrollHeight; }
+  function reset() {
+    log.innerHTML = '';
+    typingEl = document.createElement('div');
+    typingEl.className = 'typing'; typingEl.innerHTML = '<i></i><i></i><i></i>';
+    log.appendChild(typingEl);
+  }
+  function setState(s) {
+    state = s;
+    const chatting = s === 'chatting';
+    inp.disabled = !chatting; sendBtn.disabled = !chatting;
+    $('av').textContent = chatting ? 'S' : '?';
+    $('title').textContent = chatting ? 'Stranger' : (s === 'waiting' ? 'Searching…' : 'Disconnected');
+    $('status').textContent = chatting ? 'connected' : '';
+    $('reportBtn').style.display = chatting ? '' : 'none';
+    if (chatting) inp.focus();
+  }
+
+  function connect() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(`${proto}://${location.host}/?t=${encodeURIComponent(token)}`);
+    ws.onopen = () => { retry = 0; if (wantFind) { wantFind = false; find(); } };
+    ws.onmessage = e => {
+      const m = JSON.parse(e.data);
+      switch (m.type) {
+        case 'online': $('onlineHome').textContent = m.count; break;
+        case 'waiting': setState('waiting'); sys('Looking for someone to talk to…'); break;
+        case 'matched': reset(); setState('chatting'); sys('You are now chatting with a random stranger. Say hi! 👋'); break;
+        case 'msg': typingEl.classList.remove('on'); bubble(m.text, false); break;
+        case 'typing': typingEl.classList.toggle('on', m.on); scroll(); break;
+        case 'partner_left': typingEl.classList.remove('on'); setState('idle'); sys('Stranger has disconnected. Press Next to find someone new.'); break;
+        case 'reported': toast('Reported. Thanks for keeping TECN Strangers safe.'); break;
+        case 'error': toast(m.message); break;
+        case 'banned': setState('idle'); show(home); $('startBtn').disabled = true; $('startBtn').textContent = 'Temporarily blocked'; break;
+      }
+    };
+    ws.onclose = () => {
+      if ($('startBtn').disabled) return;
+      if (state !== 'idle' || chat.classList.contains('on')) { setState('idle'); sys('Connection lost. Reconnecting…'); }
+      setTimeout(connect, Math.min(1000 * 2 ** retry++, 8000));
+    };
+  }
+  const open = () => ws && ws.readyState === 1;
+  const tx = o => open() && ws.send(JSON.stringify(o));
+
+  function find() {
+    if (!open()) { wantFind = true; return; }
+    reset(); setState('waiting'); sys('Looking for someone to talk to…');
+    tx({ type: 'find' });
+  }
+
+  $('startBtn').onclick = () => { show(chat); reset(); find(); };
+  $('nextBtn').onclick = find;
+  $('exitBtn').onclick = () => { tx({ type: 'leave' }); setState('idle'); show(home); };
+  $('reportBtn').onclick = () => { if (confirm('Report this stranger and end the chat?')) { tx({ type: 'report' }); tx({ type: 'leave' }); setState('idle'); sys('You reported this stranger. Press Next to find someone new.'); } };
+
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const t = inp.value.trim();
+    if (!t || state !== 'chatting') return;
+    tx({ type: 'msg', text: t });
+    bubble(t, true);
+    inp.value = '';
+    if (iTyping) { iTyping = false; tx({ type: 'typing', on: false }); }
+  };
+  inp.oninput = () => {
+    if (state !== 'chatting') return;
+    if (!iTyping) { iTyping = true; tx({ type: 'typing', on: true }); }
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => { iTyping = false; tx({ type: 'typing', on: false }); }, 1500);
+  };
+
+  reset();
+  connect();
+})();
+</script>
+</body>
+</html>
